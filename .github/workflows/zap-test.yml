@@ -32,10 +32,10 @@ jobs:
       APP_ENV: development
       DEBUG: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: Installa il progetto
@@ -59,7 +59,7 @@ jobs:
             zap-baseline.py -t http://127.0.0.1:8000/docs -r zap-report.html -J zap-report.json -I
       - name: Salva il report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: zap-report
           path: zap/

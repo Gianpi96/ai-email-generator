@@ -1,0 +1,35 @@
+# Controllo del report di fine task nella descrizione della PR (copia in .github/workflows/pr-report.yml) [kit v3.1]
+# STATO: eseguito su GitHub il 14/12/2026: blocca la PR con descrizione vuota o incompleta, si sblocca quando la
+# descrizione viene compilata, senza rilanciare i gate.
+# Workflow separato da gates.yml apposta: reagisce a "edited" (modifica della descrizione) senza creare controlli
+# "skipped" per i gate sullo stesso commit.
+name: pr-report
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+concurrency:
+  group: pr-report-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  pr-report:
+    # le PR automatiche di aggiornamento delle dipendenze non hanno un report: passano solo dai gate.
+    # Un job saltato conta come superato: questa eccezione vale SOLO per i bot indicati.
+    if: github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Report di fine task nella descrizione della PR
+        env:
+          # la descrizione passa da una variabile d'ambiente, mai interpolata nello script: evita l'injection
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "$PR_BODY" > pr-report.md
+          python tools/check_report.py pr-report.md
