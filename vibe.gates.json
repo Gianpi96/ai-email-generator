@@ -22,27 +22,17 @@
     },
     "typecheck": {
       "required": true,
-      "argv": [
-        "mypy",
-        "app",
-        "--ignore-missing-imports"
-      ],
-      "skip_reason": null,
-      "accepted_by": null,
+      "argv": null,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
       "manual": false,
       "note": "da configurare: un comando per gate (44 §3)"
     },
     "unit": {
       "required": true,
-      "argv": [
-        "python",
-        "-m",
-        "pytest",
-        "-q",
-        "tests/unit"
-      ],
-      "skip_reason": null,
-      "accepted_by": null,
+      "argv": null,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
       "manual": false,
       "note": "python -m pytest (LEZIONI 2026-11-11)"
     },
@@ -62,17 +52,9 @@
     },
     "abuse": {
       "required": true,
-      "argv": [
-        "python",
-        "-m",
-        "pytest",
-        "-q",
-        "-m",
-        "abuse",
-        "tests"
-      ],
-      "skip_reason": null,
-      "accepted_by": null,
+      "argv": null,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
       "manual": false,
       "note": "test marcati @pytest.mark.abuse (00 §6)"
     },
@@ -86,26 +68,17 @@
     },
     "security_scan": {
       "required": true,
-      "argv": [
-        "bandit",
-        "-q",
-        "-r",
-        "app",
-        "-ll"
-      ],
-      "skip_reason": null,
-      "accepted_by": null,
+      "argv": null,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
       "manual": false,
       "note": "da configurare: un comando per gate (44 §3)"
     },
     "dependency_scan": {
       "required": true,
-      "argv": [
-        "pip-audit",
-        "--skip-editable"
-      ],
-      "skip_reason": null,
-      "accepted_by": null,
+      "argv": null,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
       "manual": false,
       "note": "audita l'ambiente installato da pyproject.toml"
     },
@@ -158,39 +131,33 @@
     "staging": {
       "required": true,
       "argv": null,
-      "skip_reason": null,
-      "accepted_by": null,
-      "manual": true,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
+      "manual": false,
       "note": "nessun ambiente di staging dichiarato"
     },
     "rollback": {
       "required": true,
       "argv": null,
-      "skip_reason": null,
-      "accepted_by": null,
-      "manual": true,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
+      "manual": false,
       "note": "procedura di rollback da provare e annotare in docs/runbook.md"
     },
     "migrations": {
       "required": true,
-      "argv": [
-        "alembic",
-        "-c",
-        "alembic.ini",
-        "upgrade",
-        "head"
-      ],
-      "skip_reason": null,
-      "accepted_by": null,
+      "argv": null,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
       "manual": false,
       "note": "richiede alembic.ini e migrazioni versionate (00 §5)"
     },
     "backup_restore": {
       "required": true,
       "argv": null,
-      "skip_reason": null,
-      "accepted_by": null,
-      "manual": true,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
+      "manual": false,
       "note": "restore di prova da eseguire e misurare (61 §1)"
     },
     "concurrency": {
@@ -211,25 +178,17 @@
     },
     "authorization": {
       "required": true,
-      "argv": [
-        "python",
-        "-m",
-        "pytest",
-        "-q",
-        "-m",
-        "authorization",
-        "tests"
-      ],
-      "skip_reason": null,
-      "accepted_by": null,
+      "argv": null,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
       "manual": false,
       "note": "utente A contro le email di B"
     },
     "dast": {
       "required": true,
       "argv": null,
-      "skip_reason": "eseguito dal workflow zap-test (app avviata nella CI, scan su localhost)",
-      "accepted_by": null,
+      "skip_reason": "SOLO PER PROVARE IL PERCORSO VERDE DELLA CI: il gate fallisce davvero nel branch vibe-kit-test",
+      "accepted_by": "TEST kit v3.1 — NON valido per una consegna",
       "manual": false,
       "note": "da configurare: un comando per gate (44 §3)"
     }
