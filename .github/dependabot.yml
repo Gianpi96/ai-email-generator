@@ -1,0 +1,37 @@
+# Aggiornamenti automatici delle dipendenze (copia in .github/dependabot.yml) [kit v3.1, 61 §6]
+# Tieni SOLO i blocchi degli ecosistemi che il progetto usa davvero: un blocco senza manifest genera un errore.
+# Le PR di Dependabot passano dagli stessi quality gate di ogni altra modifica (reference/ci/gates.yml).
+# Ritmo del kit: vulnerabilità critiche e alte entro 7 giorni (Dependabot apre la PR di sicurezza appena esce l'avviso,
+# se gli "alert" sono attivi nelle impostazioni del repository); il resto una volta alla settimana, raggruppato.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"   # le azioni usate in .github/workflows
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: "pip"              # requirements.txt o pyproject.toml
+    directory: "/"                         # cambia in "/backend" se il codice Python sta lì
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      minori-e-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"              # package.json + lockfile
+    directory: "/"                         # cambia in "/frontend" se serve
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      minori-e-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "docker"           # immagini base nei Dockerfile
+    directory: "/"
+    schedule:
+      interval: "weekly"

@@ -1,0 +1,97 @@
+# Quality gate del Vibe Coding Kit v3.1 — PROVA su ai-email-generator (branch di test, non unire)
+# STATO: sintassi verificata con actionlint dal kit, ma MAI eseguito su GitHub. Provalo su un repository di prova prima di fidarti.
+# Due controlli indipendenti dall'AI che ha scritto il codice:
+#   quality-gates  esegue i comandi di vibe.gates.json con tools/run_gates.py
+#   pr-report      blocca la PR se la descrizione non contiene un report di fine task completo (00 §10)
+# Rendili OBBLIGATORI nella protezione del branch principale (44 §7): senza, la CI segnala ma non blocca.
+# Sicurezza: azioni bloccate a una versione (Dependabot le aggiorna, reference/ci/dependabot.yml); per il massimo
+# rigore sostituisci i tag con il commit SHA. Token con permessi di sola lettura.
+name: quality-gates
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality-gates:
+    # una modifica alla sola descrizione della PR non rilancia i gate
+    if: github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: email_generator_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql+asyncpg://user:password@localhost:5432/email_generator_test
+      JWT_SECRET_KEY: test-secret-key-for-ci-minimum-32-chars-long
+      AI_PROVIDER: groq
+      GROQ_API_KEY: test-key-not-used-in-unit-tests
+      APP_ENV: development
+      DEBUG: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # serve a gitleaks per la cronologia
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installa il progetto e gli strumenti dei gate
+        run: |
+          pip install --upgrade pip setuptools wheel packaging
+          pip install -e ".[dev]" bandit pip-audit
+      - name: Installa gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz gitleaks
+          sudo mv gitleaks /usr/local/bin/
+      - name: Valida il routing
+        run: python vibe.py validate .
+      - name: Esegui i gate
+        run: python tools/run_gates.py --report gates-report.md --verbose
+      - name: Riepilogo nella pagina del job
+        if: always()
+        run: |
+          if [ -f gates-report.md ]; then cat gates-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Salva il report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gates-report
+          path: gates-report.md
+          if-no-files-found: warn
+
+  pr-report:
+    # le PR automatiche di aggiornamento delle dipendenze non hanno un report: passano solo dai gate
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Report di fine task nella descrizione della PR
+        env:
+          # la descrizione passa da una variabile d'ambiente, mai interpolata nello script: evita l'injection
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "$PR_BODY" > pr-report.md
+          python tools/check_report.py pr-report.md

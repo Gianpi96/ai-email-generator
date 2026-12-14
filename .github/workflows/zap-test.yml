@@ -1,0 +1,66 @@
+# PROVA del gate 20 (kit v3.1) — branch di test, non unire.
+# Variante di reference/ci/zap-baseline.yml: invece di uno staging esterno, avvia l'app dentro la CI e la scansiona
+# su localhost. Cosi' si prova lo scan senza toccare nessun sistema esterno.
+name: zap-test
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: email_generator_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql+asyncpg://user:password@localhost:5432/email_generator_test
+      JWT_SECRET_KEY: test-secret-key-for-ci-minimum-32-chars-long
+      AI_PROVIDER: groq
+      GROQ_API_KEY: test-key-not-used-in-unit-tests
+      APP_ENV: development
+      DEBUG: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installa il progetto
+        run: |
+          pip install --upgrade pip setuptools wheel packaging
+          pip install -e .
+      - name: Avvia l'app
+        run: |
+          nohup python -m uvicorn main:app --host 127.0.0.1 --port 8000 > app.log 2>&1 &
+          for _ in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8000/health; then exit 0; fi
+            sleep 1
+          done
+          cat app.log
+          exit 1
+      - name: ZAP baseline su localhost
+        run: |
+          mkdir -p zap && chmod 777 zap
+          # exit 0 = nessun problema, 1 = almeno un FAIL, 2 = solo avvisi (WARN), 3 = errore dello strumento
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://127.0.0.1:8000/docs -r zap-report.html -J zap-report.json -I
+      - name: Salva il report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: zap/
+          if-no-files-found: warn

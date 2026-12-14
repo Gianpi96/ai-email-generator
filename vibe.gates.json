@@ -1,0 +1,237 @@
+{
+  "profile": "FULL",
+  "features": [
+    "db",
+    "multiuser"
+  ],
+  "timeout": 600,
+  "gates": {
+    "lint": {
+      "required": true,
+      "argv": [
+        "ruff",
+        "check",
+        "app/",
+        "--select",
+        "E,F"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "stesso comando della CI esistente (.github/workflows/ci.yml)"
+    },
+    "typecheck": {
+      "required": true,
+      "argv": [
+        "mypy",
+        "app",
+        "--ignore-missing-imports"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "da configurare: un comando per gate (44 §3)"
+    },
+    "unit": {
+      "required": true,
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/unit"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "python -m pytest (LEZIONI 2026-11-11)"
+    },
+    "integration": {
+      "required": true,
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/integration"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "PostgreSQL di test da DATABASE_URL"
+    },
+    "abuse": {
+      "required": true,
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-m",
+        "abuse",
+        "tests"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "test marcati @pytest.mark.abuse (00 §6)"
+    },
+    "e2e": {
+      "required": false,
+      "argv": null,
+      "skip_reason": "solo API, nessun frontend",
+      "accepted_by": null,
+      "manual": false,
+      "note": "da configurare: un comando per gate (44 §3)"
+    },
+    "security_scan": {
+      "required": true,
+      "argv": [
+        "bandit",
+        "-q",
+        "-r",
+        "app",
+        "-ll"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "da configurare: un comando per gate (44 §3)"
+    },
+    "dependency_scan": {
+      "required": true,
+      "argv": [
+        "pip-audit",
+        "--skip-editable"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "audita l'ambiente installato da pyproject.toml"
+    },
+    "secrets": {
+      "required": true,
+      "argv": [
+        "gitleaks",
+        "detect",
+        "--no-banner",
+        "--redact"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "da configurare: un comando per gate (44 §3)"
+    },
+    "accessibility": {
+      "required": false,
+      "argv": null,
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "da configurare: un comando per gate (44 §3)"
+    },
+    "build": {
+      "required": true,
+      "argv": [
+        "python",
+        "-m",
+        "compileall",
+        "-q",
+        "app"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "da configurare: un comando per gate (44 §3)"
+    },
+    "smoke": {
+      "required": true,
+      "argv": [
+        "python",
+        "scripts/smoke.py"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "da configurare: un comando per gate (44 §3)"
+    },
+    "staging": {
+      "required": true,
+      "argv": null,
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": true,
+      "note": "nessun ambiente di staging dichiarato"
+    },
+    "rollback": {
+      "required": true,
+      "argv": null,
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": true,
+      "note": "procedura di rollback da provare e annotare in docs/runbook.md"
+    },
+    "migrations": {
+      "required": true,
+      "argv": [
+        "alembic",
+        "-c",
+        "alembic.ini",
+        "upgrade",
+        "head"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "richiede alembic.ini e migrazioni versionate (00 §5)"
+    },
+    "backup_restore": {
+      "required": true,
+      "argv": null,
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": true,
+      "note": "restore di prova da eseguire e misurare (61 §1)"
+    },
+    "concurrency": {
+      "required": false,
+      "argv": null,
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "da configurare: un comando per gate (44 §3)"
+    },
+    "load": {
+      "required": false,
+      "argv": null,
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "da configurare: un comando per gate (44 §3)"
+    },
+    "authorization": {
+      "required": true,
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-m",
+        "authorization",
+        "tests"
+      ],
+      "skip_reason": null,
+      "accepted_by": null,
+      "manual": false,
+      "note": "utente A contro le email di B"
+    },
+    "dast": {
+      "required": true,
+      "argv": null,
+      "skip_reason": "eseguito dal workflow zap-test (app avviata nella CI, scan su localhost)",
+      "accepted_by": null,
+      "manual": false,
+      "note": "da configurare: un comando per gate (44 §3)"
+    }
+  }
+}

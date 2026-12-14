@@ -1,0 +1,10 @@
+{
+  "_nota": "Conferme UMANE per la consegna. Scrivi un nome solo se hai davvero verificato. null = non fatto.",
+  "functional_verified_by": null,
+  "payments_flows_verified_by": null,
+  "documentation_complete_by": null,
+  "threat_model_reviewed_by": null,
+  "operations_ready_by": null,
+  "delivery_authorized_by": null,
+  "open_issues": []
+}

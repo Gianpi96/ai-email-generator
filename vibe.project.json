@@ -1,0 +1,27 @@
+{
+  "kit_version": "3.1",
+  "name": "ai-email-generator",
+  "flow": "modifica",
+  "type": "api",
+  "profiles": [
+    "API-AUTOMATION",
+    "AI-AGENT"
+  ],
+  "risks": [
+    "INFRASTRUTTURA",
+    "DATI PERSONALI",
+    "AGENTE AI"
+  ],
+  "agent_level": "L1",
+  "files": [
+    "36_MOD_API_AUTOMATION.md",
+    "45_CHECKLIST_SICUREZZA_APPLICATIVA.md",
+    "46_LEGALE_WEB_E_PRIVACY.md",
+    "48_SKILLS_BACKEND.md",
+    "60_MODELLO_MINACCE.md",
+    "61_PRODUZIONE_E_INCIDENTI.md",
+    "44_QUALITY_GATES.md"
+  ],
+  "profile": "FULL",
+  "claude_mode": "compact"
+}
