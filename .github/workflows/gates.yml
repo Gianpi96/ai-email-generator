@@ -9,7 +9,6 @@
 name: quality-gates
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 permissions:
@@ -19,8 +18,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   quality-gates:
-    # una modifica alla sola descrizione della PR non rilancia i gate
-    if: github.event.action != 'edited'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
@@ -45,11 +42,11 @@ jobs:
       APP_ENV: development
       DEBUG: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0   # serve a gitleaks per la cronologia
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: Installa il progetto e gli strumenti dei gate
@@ -70,28 +67,9 @@ jobs:
           if [ -f gates-report.md ]; then cat gates-report.md >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Salva il report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: gates-report
           path: gates-report.md
           if-no-files-found: warn
 
-  pr-report:
-    # le PR automatiche di aggiornamento delle dipendenze non hanno un report: passano solo dai gate
-    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Report di fine task nella descrizione della PR
-        env:
-          # la descrizione passa da una variabile d'ambiente, mai interpolata nello script: evita l'injection
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: |
-          printf '%s\n' "$PR_BODY" > pr-report.md
-          python tools/check_report.py pr-report.md

@@ -1,4 +1,4 @@
-<!-- Copia in .github/pull_request_template.md. Il controllo `pr-report` (reference/ci/gates.yml) blocca la PR
+<!-- Copia in .github/pull_request_template.md. Il controllo `pr-report` (reference/ci/pr-report.yml) blocca la PR
      finché questi campi non sono compilati con contenuti reali (00 §10). Verifica la FORMA, non la verità: la verità
      la controlla chi revisiona, leggendo il diff e l'output dei gate. -->
 
@@ -9,7 +9,7 @@
 - File toccati: [da compilare]
 - Controlli SALTATI e perché: [da compilare, oppure «nessuno»]
 - Cosa resta da collaudo umano: [da compilare, oppure «nessuno»]
-- File kit letti: [solo se esiste la cartella kit/; altrimenti «non applicabile»]
+- File kit letti: [da compilare: i file di kit/ letti per questo task; «non applicabile» SOLO se il progetto non ha la cartella kit/]
 
 ## Minacce
 Minacce di `docs/minacce.md` chiuse o toccate da questa PR (es. «chiude M1, M3»), oppure «nessuna».
